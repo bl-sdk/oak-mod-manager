@@ -222,7 +222,7 @@ void add_spinner(UGFxOptionBase* self,
     desc_item->set<ZBoolProperty>(wrap_enabled_prop, wrap_enabled);
 
     auto options_array = desc_item->get<ZArrayProperty>(options_prop);
-    auto size = options.size();
+    const auto size = options.size();
     options_array.resize(size);
     for (size_t i = 0; i < size; i++) {
         // This is safe because we just grabbed the size
@@ -325,7 +325,7 @@ void add_dropdown(UGFxOptionBase* self,
 
     TArray<FText> converted_options{};
 
-    auto size = options.size();
+    const auto size = options.size();
     converted_options.resize(size);
     for (size_t i = 0; i < size; i++) {
         // This is safe because we just grabbed/set the size

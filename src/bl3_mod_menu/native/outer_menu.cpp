@@ -55,10 +55,10 @@ int32_t add_menu_item_hook(UObject* self,
             const py::gil_scoped_acquire gil{};
             pyunrealsdk::debug_this_thread();
 
-            auto converted_self = pyunrealsdk::type_casters::cast(self);
+            const auto converted_self = pyunrealsdk::type_casters::cast(self);
 
-            auto ret = add_menu_item_callback(converted_self, std::string{*text}, callback_name,
-                                              big, always_minus_one);
+            const auto ret = add_menu_item_callback(converted_self, std::string{*text},
+                                                    callback_name, big, always_minus_one);
 
             return py::cast<int32_t>(ret);
 

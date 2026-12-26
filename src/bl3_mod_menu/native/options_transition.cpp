@@ -69,7 +69,7 @@ const constexpr auto ACCESSIBILITY_OPTION_MENU_TYPE = 16;
  * @brief Performs all required setup needed to be able to start a options transition.
  */
 void setup(void) {
-    auto option_menu_entry_clicked =
+    const auto option_menu_entry_clicked =
         OPTION_MENU_ENTRY_CLICKED_PATTERN.sigscan("UGFxMainAndPauseBaseMenu::On[menu]Clicked");
     set_first_options_ptr =
         read_offset<set_first_options_func>(option_menu_entry_clicked + SET_FIRST_OPTIONS_OFFSET);
@@ -215,7 +215,7 @@ void option_base_refresh_hook(UGFxOptionBase* self) {
 
 void option_base_create_content_panel_item_hook(UGFxOptionBase* self,
                                                 UOptionDescriptionItem* description) {
-    auto option_type = description->get<ZEnumProperty>(option_type_prop);
+    const auto option_type = description->get<ZEnumProperty>(option_type_prop);
 
     if (std::cmp_equal(option_type, INVALID_OPTION_TYPE)) {
         try {
@@ -247,7 +247,7 @@ FText* option_menu_get_option_title_hook(transition::option_menu_type type) {
  * @brief Performs all required setup needed to be able to inject custom options.
  */
 void setup(void) {
-    auto option_base_refresh = OPTION_BASE_REFRESH.sigscan("UGFxOptionBase::Refresh");
+    const auto option_base_refresh = OPTION_BASE_REFRESH.sigscan("UGFxOptionBase::Refresh");
     option_list_offset =
         *reinterpret_cast<int8_t*>(option_base_refresh + OPTION_LIST_OFFSET_OFFSET);
     detour(option_base_refresh, option_base_refresh_hook, &option_base_refresh_ptr,
