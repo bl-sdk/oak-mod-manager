@@ -50,7 +50,7 @@ std::unordered_multimap<FName, std::shared_ptr<KeybindData>> all_keybinds{};
  */
 bool is_in_menu(AOakPlayerController* player_controller) {
     // WL and BL3 use two different menu systems, so we need to check differently on each of them.
-    static auto is_bl3 =
+    static const auto is_bl3 =
         unrealsdk::utils::get_executable().filename().string() == "Borderlands3.exe";
 
     if (is_bl3) {
@@ -93,15 +93,17 @@ bool handle_key_event(FName key_name,
     const auto any_key_match = all_keybinds.equal_range(ANY_KEY);
     const auto specific_key_match = all_keybinds.equal_range(key_name);
 
-    const std::array<std::ranges::subrange<decltype(all_keybinds)::iterator>, 2> both_matches{{
-        std::ranges::subrange(any_key_match.first, any_key_match.second),
-        std::ranges::subrange(specific_key_match.first, specific_key_match.second),
-    }};
-    auto with_matching_key = both_matches | std::views::join;
+    const std::array<std::ranges::subrange<decltype(all_keybinds)::iterator>, 2> both_matches{
+        {
+            std::ranges::subrange(any_key_match.first, any_key_match.second),
+            std::ranges::subrange(specific_key_match.first, specific_key_match.second),
+        },
+    };
+    const auto with_matching_key = both_matches | std::views::join;
 
     auto with_matching_event =
         with_matching_key | std::views::filter([input_event](const auto& ittr) {
-            auto data = ittr.second;
+            const auto data = ittr.second;
             return !(data->event.has_value() && data->event != input_event);
         });
 
@@ -119,7 +121,7 @@ bool handle_key_event(FName key_name,
 
     // Checking if we're in a menu is potentially slow (it may call an unreal function), so don't
     // need to do it if we don't have any gameplay binds
-    auto dont_run_gameplay_binds = !has_gameplay_bind || menu_checker();
+    const auto dont_run_gameplay_binds = !has_gameplay_bind || menu_checker();
 
     if (dont_run_gameplay_binds) {
         const bool has_raw_bind = std::ranges::any_of(
@@ -141,7 +143,7 @@ bool handle_key_event(FName key_name,
     // We might be able to get away with skipping creating this enum, saves us some more time.
     py::object event_as_enum{};
 
-    auto run_callbacks = [key_name, &event_as_enum, input_event](const auto& range) {
+    const auto run_callbacks = [key_name, &event_as_enum, input_event](const auto& range) {
         bool should_block = false;
         for (const auto& ittr : range) {
             auto [key, data] = ittr;
@@ -157,7 +159,7 @@ bool handle_key_event(FName key_name,
                 args.append(event_as_enum);
             }
 
-            auto ret = data->callback(*args);
+            const auto ret = data->callback(*args);
             if (pyunrealsdk::hooks::is_block_sentinel(ret)) {
                 should_block = true;
             }
@@ -217,10 +219,10 @@ uintptr_t oakpc_inputkey_hook(AOakPlayerController* self,
                               float press_duration,
                               uint32_t gamepad_id) {
     try {
-        auto key_name = WrappedStruct{key_struct_type, key}.get<ZNameProperty>(key_name_prop);
+        const auto key_name = WrappedStruct{key_struct_type, key}.get<ZNameProperty>(key_name_prop);
 
         if (processing::handle_key_event(key_name, input_event,
-                                         [self]() { return processing::is_in_menu(self); })) {
+                                         [self] { return processing::is_in_menu(self); })) {
             return 0;
         }
 
@@ -229,7 +231,7 @@ uintptr_t oakpc_inputkey_hook(AOakPlayerController* self,
     }
 
     skip_duplicate_raw_input_call = true;
-    auto ret = oakpc_inputkey_ptr(self, key, input_event, press_duration, gamepad_id);
+    const auto ret = oakpc_inputkey_ptr(self, key, input_event, press_duration, gamepad_id);
     skip_duplicate_raw_input_call = false;
 
     return ret;
@@ -255,9 +257,10 @@ uintptr_t handle_raw_input_hook(void* self,
                                 uint32_t gamepad_id) {
     if (!skip_duplicate_raw_input_call) {
         try {
-            auto key_name = WrappedStruct{key_struct_type, key}.get<ZNameProperty>(key_name_prop);
+            const auto key_name =
+                WrappedStruct{key_struct_type, key}.get<ZNameProperty>(key_name_prop);
 
-            if (processing::handle_key_event(key_name, input_event, []() { return true; })) {
+            if (processing::handle_key_event(key_name, input_event, [] { return true; })) {
                 return 0;
             }
         } catch (const std::exception& ex) {
@@ -283,8 +286,9 @@ PYBIND11_MODULE(keybinds, m) {
         "register_keybind",
         [](const std::optional<FName>& key, const std::optional<EInputEvent>& event,
            bool gameplay_bind, const py::object& callback) -> void* {
-            auto key_name = key.has_value() ? *key : processing::ANY_KEY;
-            auto data = std::make_shared<processing::KeybindData>(callback, event, gameplay_bind);
+            const auto key_name = key.has_value() ? *key : processing::ANY_KEY;
+            const auto data =
+                std::make_shared<processing::KeybindData>(callback, event, gameplay_bind);
 
             processing::all_keybinds.emplace(std::make_pair(key_name, data));
             return data.get();
@@ -341,7 +345,7 @@ PYBIND11_MODULE(keybinds, m) {
         "    key: The key to remove all keybinds of.");
 
     m.def(
-        "_deregister_all", []() { processing::all_keybinds.clear(); },
+        "_deregister_all", [] { processing::all_keybinds.clear(); },
         "Deregisters all keybinds.\n"
         "\n"
         "Not intended for regular use, only exists for recovery during debugging, in case\n"

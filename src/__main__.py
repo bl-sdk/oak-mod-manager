@@ -130,10 +130,10 @@ def init_ipykernel() -> None:
 
                 return wrapper
 
-            sys.stdout.write = make_double_wrapper(unreal_stdout.write, sys.stdout.write)
-            sys.stdout.flush = make_double_wrapper(unreal_stdout.flush, sys.stdout.flush)
-            sys.stderr.write = make_double_wrapper(unreal_stderr.write, sys.stderr.write)
-            sys.stderr.flush = make_double_wrapper(unreal_stderr.flush, sys.stderr.flush)
+            sys.stdout.write = make_double_wrapper(unreal_stdout.write, sys.stdout.write)  # pyrefly: ignore[missing-attribute]
+            sys.stdout.flush = make_double_wrapper(unreal_stdout.flush, sys.stdout.flush)  # pyrefly: ignore[missing-attribute]
+            sys.stderr.write = make_double_wrapper(unreal_stderr.write, sys.stderr.write)  # pyrefly: ignore[missing-attribute]
+            sys.stderr.flush = make_double_wrapper(unreal_stderr.flush, sys.stderr.flush)  # pyrefly: ignore[missing-attribute]
 
         IPKernelApp.init_io = init_io  # type: ignore
 
@@ -150,7 +150,7 @@ def init_ipykernel() -> None:
 
             lines: list[str] = []
             self.log.info = lines.append  # type: ignore
-            sys.__stdout__ = StringIO()
+            sys.__stdout__ = StringIO()  # type: ignore
 
             original_log_connection_info(self)
 
@@ -191,7 +191,7 @@ def get_all_mod_folders() -> Sequence[Path]:
         A sequence of mod folder paths.
     """
 
-    extra_folders = []
+    extra_folders: list[Path] = []
     with contextlib.suppress(TypeError):
         extra_folders = [
             Path(x) for x in unrealsdk.config.get("mod_manager", {}).get("extra_folders", [])
@@ -356,12 +356,28 @@ def import_mods(mods_to_import: Collection[ModInfo]) -> None:
         except Exception as ex:  # noqa: BLE001
             logging.error(f"Failed to import mod '{mod.module}'")
 
-            tb = traceback.extract_tb(ex.__traceback__)
-            if not FULL_TRACEBACKS:
-                tb = tb[-1:]
+            # In weird circumstances, the traceback functions themselves can throw an exception
+            try:
+                tb = traceback.extract_tb(ex.__traceback__)
+                if not FULL_TRACEBACKS:
+                    tb = tb[-1:]
 
-            logging.error("".join(traceback.format_exception_only(ex)))
-            logging.error("".join(traceback.format_list(tb)))
+                logging.error("".join(traceback.format_exception_only(ex)))
+                logging.error("".join(traceback.format_list(tb)))
+            except Exception as ex2:  # noqa: BLE001
+                logging.error("...and failed to format the exception explaining why")
+
+                # Try remove any chaining to prevent re-formatting the original exception
+                ex2.__cause__ = None
+                ex2.__context__ = None
+                ex2.__suppress_context__ = True
+
+                try:
+                    logging.error("".join(traceback.format_exception(ex2)))
+                except Exception:  # noqa: BLE001
+                    logging.error(
+                        "...and also failed to format the formatting exception - giving up now",
+                    )
 
 
 def hookup_warnings() -> None:
@@ -371,7 +387,7 @@ def hookup_warnings() -> None:
     dev_warn_logger = logging.Logger(logging.Level.DEV_WARNING)
 
     @wraps(warnings.showwarning)
-    def showwarning(
+    def showwarning(  # noqa: PLR0917
         message: Warning | str,
         category: type[Warning],
         filename: str,
@@ -477,7 +493,7 @@ for mod in mods_to_import:
 # Import any mod manager modules which have specific initialization order requirements.
 # Most modules are fine to get imported as a mod/by another mod, but we need to do a few manually.
 # Prefer to import these after console is ready so we can show errors
-import keybinds  # noqa: F401, E402  # pyright: ignore[reportUnusedImport]
+import keybinds  # noqa: F401, E402  # pyright: ignore[reportUnusedImport]  # pyrefly: ignore[unused-import]
 from mods_base.mod_list import register_base_mod  # noqa: E402
 
 import_mods(mods_to_import)

@@ -42,7 +42,7 @@ def enable_keybind(self: KeybindType) -> None:
     self._kb_handle = handle  # type: ignore
 
 
-KeybindType._enable = enable_keybind  # pyright: ignore[reportPrivateUsage]
+KeybindType._enable = enable_keybind  # pyright: ignore[reportPrivateUsage]  # pyrefly: ignore[method-assign]
 
 
 @wraps(KeybindType._disable)  # pyright: ignore[reportPrivateUsage]
@@ -57,7 +57,7 @@ def disable_keybind(self: KeybindType) -> None:
     self._kb_handle = None  # type: ignore
 
 
-KeybindType._disable = disable_keybind  # pyright: ignore[reportPrivateUsage]
+KeybindType._disable = disable_keybind  # pyright: ignore[reportPrivateUsage]  # pyrefly: ignore[method-assign]
 
 
 @wraps(KeybindType._rebind)  # pyright: ignore[reportPrivateUsage]
@@ -71,7 +71,7 @@ def rebind_keybind(self: KeybindType, new_key: str | None) -> None:
         enable_keybind(self)
 
 
-KeybindType._rebind = rebind_keybind  # pyright: ignore[reportPrivateUsage]
+KeybindType._rebind = rebind_keybind  # pyright: ignore[reportPrivateUsage]  # pyrefly: ignore[method-assign]
 
 
 base_mod.components.append(base_mod.ComponentInfo("Keybinds", __version__))

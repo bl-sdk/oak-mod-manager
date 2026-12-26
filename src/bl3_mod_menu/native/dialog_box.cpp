@@ -61,13 +61,13 @@ UGbxGFxDialogBox* show_dialog_hook(UGbxPlayerController* player_controller,
     if (injecting_next_call) {
         injecting_next_call = false;
 
-        WrappedStruct info_struct{info_struct_type, info};
+        const WrappedStruct info_struct{info_struct_type, info};
 
         // If we delete entries from it it will cause a crash next time we try show this dialog
         // Specifically it crashes trying to create a new FText - presumably at an index which no
         // longer exists
         // To avoid this, swap it out with an empty array for this call
-        auto arr = info_struct.get<ZArrayProperty>(choices_prop);
+        const auto arr = info_struct.get<ZArrayProperty>(choices_prop);
         const TArray<void> arr_backup = *arr.base;
         *arr.base = TArray<void>{.data = nullptr, .count = 0, .max = 0};
 
@@ -75,7 +75,7 @@ UGbxGFxDialogBox* show_dialog_hook(UGbxPlayerController* player_controller,
             const py::gil_scoped_acquire gil{};
             pyunrealsdk::debug_this_thread();
 
-            configure_callback(pyunrealsdk::type_casters::cast(&info_struct));
+            configure_callback(pyunrealsdk::type_casters::cast(info_struct));
 
             show_dialog_ptr(player_controller, info);
         } catch (const std::exception& ex) {
