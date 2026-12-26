@@ -39,7 +39,7 @@ class DialogBoxChoice:
 
     def __post_init__(self) -> None:
         if self.action is None:  # type: ignore
-            self.action = self.label
+            self.action = self.label  # pyrefly: ignore[attribute-assign-on-never]
 
 
 @dataclass
