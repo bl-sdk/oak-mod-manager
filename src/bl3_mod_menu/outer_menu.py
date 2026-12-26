@@ -155,7 +155,7 @@ def other_button_hook(
     args: WrappedStruct,
     _3: Any,
     _4: BoundFunction,
-) -> None | type[Block]:
+) -> type[Block] | None:
     """Hook to detect clicking menu items."""
     pressed_idx: int
     pressed_button = args.PressedButton

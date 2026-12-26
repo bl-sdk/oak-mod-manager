@@ -40,7 +40,7 @@ def unimplemented_option_clicked(  # noqa: C901 - imo the match is rated too hig
     args: WrappedStruct,
     _3: Any,
     _4: BoundFunction,
-) -> None | type[Block]:
+) -> type[Block] | None:
     """Option interaction hook."""
     if not is_options_menu_open():
         return None

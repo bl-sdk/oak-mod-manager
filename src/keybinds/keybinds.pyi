@@ -13,7 +13,7 @@ __all__: tuple[str, ...] = (
 )
 
 _KeybindHandle = NewType("_KeybindHandle", object)
-type _BlockSignal = None | Block | type[Block]
+type _BlockSignal = Block | type[Block] | None
 
 @overload
 def register_keybind(
